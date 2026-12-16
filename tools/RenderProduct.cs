@@ -38,12 +38,19 @@ namespace DirectoryAtlas
             OpenTour(false);
             const long gib=1073741824L;
             if(data.Root.Size!=128*gib || data.LiveScan || ActiveSteps().Count()!=4)throw new Exception("Sample mismatch");
+            if(Verification.Film)drafts.GetOrCreateValue(data).Steps.Clear();
             toast.BeginAnimation(OpacityProperty,null);toastTimer.Stop();toast.Visibility=Visibility.Collapsed;
             SetDepth(2);
             var sample=data;
             for(int i=0;i<6;i++) {
                 UseScheme(i);
                 await Verification.Shot(this,"map-"+i);
+            }
+            if(Verification.Film) {
+                UseScheme(0);
+                LinkSide(sample.Index["/下载/海岸航拍.mov"]);
+                await Verification.Shot(this,"map-linked");
+                LinkSide(null);
             }
             UseScheme(3);ChangeView(ViewKind.Rings);
             await Verification.Shot(this,"rings");
@@ -54,6 +61,21 @@ namespace DirectoryAtlas
             ChangeView(ViewKind.Review);await Verification.Shot(this,"queue");
             ChangeView(ViewKind.Types);await Verification.Shot(this,"types");
             var plan=sample.TourPlan();
+            if(Verification.Film) {
+                var live=new PlanStudio(sample,sample.Root,plan.Select(s=>s.Source),plan.Take(0),x=>"待核对",false){Width=1460,Height=902};
+                Verification.Open(live);
+                for(int n=0;n<plan.Count;n++) {
+                    var action=plan[n];var selected=new[]{action.Source};
+                    live.Choose(selected);
+                    if(n==0 || n==3)await Verification.Shot(live,"pre-"+n);
+                    if(action.Action==PlanAction.Move)live.MoveTo(selected,action.Folder);
+                    else live.StageRecycle(selected);
+                    if(live.Steps.Count!=n+1 || live.Simulation.Root.Size!=(n<3?128:116)*gib ||
+                       live.Simulation.Moved!=new[]{8,12,14,14}[n]*gib) throw new Exception("Unexpected demo change");
+                    await Verification.Shot(live,"step-"+(n+1));
+                }
+                live.Switch(true);await Verification.Shot(live,"done-rings");live.Close();
+            }
             var studio=new PlanStudio(sample,sample.Root,plan.Select(s=>s.Source),plan,x=>"待核对",false){Width=1460,Height=902};
             Verification.Open(studio);
             studio.Choose(new[]{plan[0].Source});
@@ -80,6 +102,7 @@ namespace DirectoryAtlas
     internal static class Verification
     {
         static string output;
+        internal static bool Film;
         static HomeSources DemoHome()
         {
             const long gb=1073741824;
@@ -117,6 +140,7 @@ namespace DirectoryAtlas
         }
         [STAThread] static void Main(string[] args)
         {
+            Film=args.Length>1 && args[1]=="--tour";
             output=args[0];Directory.CreateDirectory(output);
             HomeSources.DemoSources=DemoHome;
             var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};

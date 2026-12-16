@@ -46,7 +46,15 @@ assert.equal(read('guide.html').replace(/\r/g,''),read('../Guide.html').replace(
 for(const match of html.matchAll(/data-(?:view|theme|gallery|tour)="([^"]+)"/g))
   assert.ok(fs.existsSync(path.join(docs,'media',match[1]+'.png')),match[1]);
 assert.equal((html.match(/data-theme="/g)||[]).length,6);
-const images=fs.readdirSync(path.join(docs,'media'));
+const images=fs.readdirSync(path.join(docs,'media')).filter(i=>i.endsWith('.png'));
+assert.equal(images.length,16,'expected full screenshot set');
+const film=fs.readFileSync(path.join(docs,'media/tour.mp4'));
+assert.match(html,/<video [^>]*preload="none"[^>]*src="media\/tour\.mp4"/);
+assert.doesNotMatch(html,/<video [^>]*autoplay/);
+assert.ok(film.length>100000 && film.length<8000000, 'unexpected walkthrough size');
+assert.equal(film.toString('ascii',4,8),'ftyp');
+assert.ok(film.indexOf('moov')>0 && film.indexOf('moov')<film.indexOf('mdat'),'metadata must come before media');
+assert.ok(film.includes('avc1'),'missing H.264 stream');
 for(const file of images) {
   const buf=fs.readFileSync(path.join(docs,'media',file));
   assert.equal(buf.toString('ascii',1,4),'PNG');
@@ -54,6 +62,19 @@ for(const file of images) {
   assert.ok(read('site.js').includes(file.split('.')[0]),'unregistered screenshot '+file);
 }
 console.log('OK',checked,'local anchors, references and release links,',images.length,'product screenshots');
+const root=path.dirname(docs);
+let localLinks=0;
+for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.md'))){
+  const md=fs.readFileSync(path.join(root,file),'utf8');
+  for(const match of md.matchAll(/\]\(([^)]+)\)/g)){
+    const ref=match[1].split('#')[0];
+    if(!ref||ref.startsWith('https://')||ref.startsWith('http://'))continue;
+    const resolved=path.resolve(root,ref);
+    assert.ok(resolved.startsWith(root+path.sep)&&fs.existsSync(resolved),file+' references '+ref);
+    localLinks++;
+  }
+}
+console.log('OK',localLinks,'local Markdown references and H.264 demo container');
 const choices=[0,2,3,4,5,6,7];
 let count=0;
 for(let bits=0;bits<16;bits++) {

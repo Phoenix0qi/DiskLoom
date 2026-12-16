@@ -40,7 +40,7 @@ if (Compare-Object $expected @((Get-ChildItem -LiteralPath $portable -Force).Nam
 $src=Join-Path $stage 'source'
 Test-Archive 'DiskLoom-Source.zip' $src
 $root=Join-Path $src "DiskLoom-$version"
-foreach ($file in 'build.ps1','Guide.html','LICENSE','docs\index.html','docs\guide.html','tools\WindowsInstaller.cs','tests\ArchiveTests.cs') {
+foreach ($file in 'build.ps1','Guide.html','LICENSE','docs\index.html','docs\guide.html','docs\media\tour.mp4','tools\WindowsInstaller.cs','tests\ArchiveTests.cs') {
     if (!(Test-Path -LiteralPath (Join-Path $root $file))) {throw "Missing release file $file"}
 }
 $manual=(Get-FileHash -LiteralPath (Join-Path $portable $expected[3])).Hash

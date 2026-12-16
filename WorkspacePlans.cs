@@ -71,7 +71,15 @@ namespace DirectoryAtlas
             }).ToDictionary(e=>e,Intent);
             review.RemoveWhere(e=>!preserve.ContainsKey(e));edits.Clear();UpdateReviewButton();
             // Never leave a stale, executable scan behind if the refresh is cancelled or fails.
-            await ScanFolder(path);
+            // Compare on the scan worker. Deep folder checks must not stall input.
+            var identical=new HashSet<PlanStep>();
+            var movedSteps=result.Done.Where(s=>s.Action==PlanAction.Move).ToList();
+            await ScanFolder(path,(fresh,token)=>{
+                foreach(var s in remaining.Values)
+                    if(PlanIdentity.SameAfterRefresh(s.Source,fresh,s.Source.Path,token)) identical.Add(s);
+                foreach(var s in movedSteps)
+                    if(PlanIdentity.SameAfterRefresh(s.Source,fresh,s.Target,token)) identical.Add(s);
+            });
             if(data==original || !PlanExecutor.CanApply(data)) {
                 session.Dirty=preserve.Count>0;
                 if(!closed) {Refresh();ShowInfo("需要重新扫描","文件已变动，原图已转为只读。请按 F5 刷新。");}
@@ -85,7 +93,7 @@ namespace DirectoryAtlas
                     (match.Folder || match.WriteStamp==record.Key.WriteStamp)) {
                     review.Add(match);intentions.Remove(match);intentions.Add(match,record.Value);
                     PlanStep step;
-                    if(remaining.TryGetValue(record.Key,out step))
+                    if(remaining.TryGetValue(record.Key,out step) && identical.Contains(step))
                         pending.Add(new PlanStep(match,step.Action,step.Folder,step.Reason,step.FromAI));
                 }
             }
@@ -97,14 +105,13 @@ namespace DirectoryAtlas
                 ShowInfo("已重新核对未完成的项目","保留 "+review.Count+" 项标记和 "+pending.Count+" 条预演。已跳过变化或冲突的项目。");
             reverseSource=data;
             reverseMoves=new List<PlanStep>();
-            foreach(var s in result.Done.Where(a=>a.Action==PlanAction.Move)) {
-                Entry moved;
-                if(data.Index.TryGetValue(s.Target,out moved) && moved.Folder==s.Source.Folder &&
-                    moved.Size==s.Source.Size && moved.CreationStamp==s.Source.CreationStamp &&
-                    (moved.Folder || s.Source.WriteStamp==moved.WriteStamp))
-                    reverseMoves.Add(new PlanStep(moved,PlanAction.Move,s.Source.Parent.Path,"移回最近一次操作前的位置"));
+            foreach(var s in movedSteps) {
+                if(identical.Contains(s))
+                    reverseMoves.Add(new PlanStep(data.Index[s.Target],PlanAction.Move,s.Source.Parent.Path,"移回最近一次操作前的位置"));
             }
             UpdateReviewButton();Refresh();
+            if(movedSteps.Count!=reverseMoves.Count)
+                ShowInfo("移回前需要核对","有 "+(movedSteps.Count-reverseMoves.Count)+" 项在移动后发生变化或无法验证，已从移回预演中跳过。请在「更多 → 最近一次操作记录」查看原路径。");
             Toast("已重新扫描  ·  「更多」可查看操作记录"+(reverseMoves.Count>0?"或预演移回":""));
         }
 

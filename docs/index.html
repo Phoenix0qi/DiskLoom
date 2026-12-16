@@ -78,12 +78,12 @@
 <section aria-labelledby="hero-title" class="hero">
 <div class="wrap intro">
 <div class="hero-text">
-<a href="https://github.com/Phoenix0qi/DiskLoom/releases/tag/v3.0.0" class="announce"><span>v3.0</span> 新增双图预演和 AI 整理建议 <svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-right"/></svg></a>
+<a href="media/tour.mp4" id="watch" class="announce" aria-haspopup="dialog"><span>v3.0</span><svg aria-hidden="true" class="icon" width="24" height="24"><use href="#i-play"/></svg> 28 秒看完整理预演</a>
 <h1 id="hero-title">看清磁盘，<br>整理前<span>先预演<svg viewBox="0 0 203 19" aria-hidden="true" preserveAspectRatio="none"><path d="M5 14Q93 -3 198 9" fill="none" stroke="#ffb486" stroke-width="7" stroke-linecap="round"/></svg></span>。</h1>
 <p>用图表找到占空间的文件。自己拖动试排，或让 AI 提建议。看过前后对比，再确认移动或回收。</p>
 <div class="hero-cta">
 <a class="btn primary" href="https://github.com/Phoenix0qi/DiskLoom/releases/latest/download/DiskLoom-Setup.msi"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-win"/></svg>下载 Windows 版</a>
-<a class="btn outline" href="#sandbox"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-play"/></svg>在线试一试</a>
+<a class="btn outline" href="#sandbox"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-compare"/></svg>在线试一试</a>
 </div>
 <p class="under">Windows 11 / 10 <em>·</em> 免费开源 <em>·</em> <a href="https://github.com/Phoenix0qi/DiskLoom/releases/latest/download/DiskLoom-Portable.zip">便携版 ZIP <svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-download"/></svg></a></p>
 </div>
@@ -281,7 +281,7 @@
 <div class="download-text">
 <img src="mark.svg" alt="" width="58" height="58">
 <h2>从一个文件夹开始。</h2>
-<p>盘序 DiskLoom 3.0.0　·　Windows 11 / 10</p>
+<p><a href="https://github.com/Phoenix0qi/DiskLoom/releases/tag/v3.0.0">盘序 DiskLoom 3.0.0</a>　·　Windows 11 / 10</p>
 <div class="cta-row">
 <a class="btn white" href="https://github.com/Phoenix0qi/DiskLoom/releases/latest/download/DiskLoom-Setup.msi"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-win"/></svg> 下载安装版 MSI</a>
 <a class="btn glass" href="https://github.com/Phoenix0qi/DiskLoom/releases/latest/download/DiskLoom-Portable.zip"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-download"/></svg> 下载便携版 ZIP</a>
@@ -311,6 +311,12 @@
 <footer class="wrap site-footer"><a class="brand" href="#top" aria-label="盘序 DiskLoom 首页"><img width="35" height="35" src="mark.svg" alt="">盘序 <span>DiskLoom</span></a>
 <div><a href="guide.html">使用手册</a><a href="guide.html#privacy">隐私说明</a><a href="https://github.com/Phoenix0qi/DiskLoom/blob/main/LICENSE">MIT 许可</a><a href="https://github.com/Phoenix0qi/DiskLoom">GitHub <svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-out"/></svg></a></div>
 <a href="#top">回到顶部 <svg aria-hidden="true" class="icon up" width="24" height="24" viewBox="0 0 24 24"><use href="#i-down"/></svg></a></footer>
+<dialog id="film" aria-labelledby="film-title">
+<div class="viewer-bar"><span id="film-title">整理预演 · 28 秒</span>
+<button type="button" id="film-close" aria-label="关闭视频"><svg aria-hidden="true" class="icon" width="24" height="24"><use href="#i-close"/></svg></button></div>
+<video controls playsinline preload="none" width="1920" height="1080" aria-label="盘序整理演示，无声，附画面解说" aria-describedby="film-copy" poster="media/preview.png" src="media/tour.mp4">浏览器不支持视频。<a href="media/tour.mp4">打开 MP4 文件</a></video>
+<p id="film-copy">先用图表定位下载目录。把航拍、配乐和字体移入三个目录，合计仍为 128 GiB。预演回收 12 GiB 旧安装包后，范围内剩 116 GiB。AI 建议可逐项选择，执行前还需核对。<a href="media/tour.mp4" download="DiskLoom.mp4">保存视频</a></p>
+</dialog>
 <dialog id="viewer" aria-labelledby="shot-title">
 <div class="viewer-bar"><span id="shot-title"></span>
 <div><button type="button" data-size aria-label="切换原始尺寸" aria-pressed="false"><svg aria-hidden="true" class="icon " width="24" height="24" viewBox="0 0 24 24"><use href="#i-zoom"/></svg><span>原尺寸</span></button>

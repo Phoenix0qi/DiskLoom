@@ -18,7 +18,7 @@ GitHub 官方说明见 [选择 GitHub Pages 的发布来源](https://docs.github
 ## 上线后的五项验收
 
 - 用未登录 GitHub 的浏览器打开主页和 `guide.html`。确认图标、中文字体、图片与深色预览都显示正常。
-- 在首屏切换矩形图、环形图、整理预演，打开截图后左右翻页。手机上展开导航并检查页面宽度。
+- 在首屏播放 28 秒演示，尝试跳转、关闭和再次播放。切换矩形图、环形图、整理预演，打开截图后左右翻页。手机上展开导航并检查页面宽度。
 - 点击「在线试一试」，先还原再点「预演全部 4 项」。下载目录应从 26 GiB 到 0 GiB，范围总量从 128 GiB 到 116 GiB。下方表格能展开。
 - 测试安装包、便携包、源码包与校验清单的下载。用 PowerShell 运行 `Get-FileHash -Algorithm SHA256 .\DiskLoom-Setup.msi`，核对同一版本的 `SHA256SUMS.txt`。
 - 检查「使用手册」「隐私说明」「反馈问题」和 GitHub 跳转。确认公开页面没有个人文件名、账号、真实目录或测试日志。
@@ -36,6 +36,12 @@ node .\tools\Preview.cjs
 ```
 
 打开终端打印的本机地址。默认是 [http://127.0.0.1:8173/DiskLoom/](http://127.0.0.1:8173/DiskLoom/)。按 Ctrl+C 停止。只浏览网页时，可直接打开本地 `docs/index.html`。
+
+### 更新演示视频
+
+只更新网页时无需重做视频。需要重录演示时，在已安装含 libx264 编码器的 FFmpeg 的 Windows 电脑上运行 `.\tools\Make-Tour.ps1`。脚本使用内置示例逐步生成 WPF 界面，合成解说和鼠标指示，不捕获桌面。生成后检查片头、选中项、三次拖动、回收预演、AI 示例和环形图。确认字体、窗口尺寸和指示位置一致，再用输出的 MP4 更新 `docs/media/tour.mp4` 并复测。片长改变时同步更新网页和文档。
+
+### 更新发布附件
 
 新版软件要先完成构建和核验，再将以下同名附件上传到正式 Release。页面链接按 [GitHub 最新版本附件规则](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases) 指向最新正式版本。
 

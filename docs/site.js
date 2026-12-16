@@ -87,6 +87,23 @@
   }
   window.addEventListener('scroll',activeSection,{passive:true});
   activeSection();
+  const film=one('#film'), play=one('#watch'), clip=one('#film video');
+  play.addEventListener('click',event=>{
+    if(typeof film.showModal!=='function'||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    film.showModal();
+    document.body.classList.add('locked');
+    one('#film-close').focus();
+    clip.play().catch(()=>{ /* Manual controls remain available. */ });
+  });
+  one('#film-close').onclick=()=>film.close();
+  film.addEventListener('click',event=>{if(event.target===film)film.close()});
+  film.addEventListener('close',()=>{
+    clip.pause();
+    if(clip.readyState>0)clip.currentTime=0;
+    document.body.classList.remove('locked');
+    play.focus({preventScroll:true});
+  });
   const viewer=one('#viewer'), large=one('#full-shot'), content=one('.viewer-content');
   const ids=Object.keys(shots);
   let index=0;

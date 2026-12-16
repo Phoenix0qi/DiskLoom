@@ -13,6 +13,38 @@ namespace DirectoryAtlas
     // This is a metadata check. It deliberately never reads the contents of a user's files.
     internal static class PlanIdentity
     {
+        // The automatic rescan must not recreate a pending or reverse operation for a
+        // replaced tree simply because the outer folder kept its name and byte total.
+        static bool SameItem(Entry a,Entry b)
+        {
+            return a.Name==b.Name && a.Folder==b.Folder && a.Exact && b.Exact &&
+                a.CreationStamp!=0 && a.CreationStamp==b.CreationStamp && a.Size==b.Size &&
+                (a.Folder ? a.ListedComplete==true && b.ListedComplete==true &&
+                    a.Remainder==0 && b.Remainder==0 && a.Children.Count==b.Children.Count :
+                    a.WriteStamp!=0 && a.WriteStamp==b.WriteStamp);
+        }
+
+        internal static bool SameAfterRefresh(Entry before,Snapshot fresh,string at,CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            Entry after;
+            if(!fresh.Index.TryGetValue(at,out after) || !SameItem(before,after))return false;
+            if(!before.Folder)return true;
+            var pending=new Stack<KeyValuePair<Entry,Entry>>();
+            pending.Push(new KeyValuePair<Entry,Entry>(before,after));
+            while(pending.Count>0) {
+                var pair=pending.Pop();
+                foreach(var child in pair.Key.Children) {
+                    token.ThrowIfCancellationRequested();
+                    Entry next;
+                    if(!fresh.Index.TryGetValue(PlanPath.Join(pair.Value.Path,child.Name),out next) ||
+                        next.Parent!=pair.Value || !SameItem(child,next))return false;
+                    if(child.Folder)pending.Push(new KeyValuePair<Entry,Entry>(child,next));
+                }
+            }
+            return true;
+        }
+
         internal static string Describe(Entry source,bool times,CancellationToken token)
         {
             token.ThrowIfCancellationRequested();

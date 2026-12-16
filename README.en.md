@@ -6,6 +6,8 @@
 
 ![Paired treemaps show how moving 14 GiB and staging 12 GiB for the Recycle Bin changes a sample workspace](docs/media/preview.png)
 
+[Watch the 28-second product tour](docs/media/tour.mp4) · Silent, with Simplified Chinese captions.
+
 ## Try the sample
 
 On Windows 11 or 10 with .NET Framework 4.8+, install the per-user MSI or extract the portable archive. The packages are unsigned. Check the published hashes against `Get-FileHash` before running the files. Select **体验整理预演** on the start page to open an entirely fictional 128 GiB workspace.

@@ -769,7 +769,7 @@ namespace DirectoryAtlas
 
         Task LoadExample() { return LoadFile(null); }
 
-        internal Task ScanFolder(string path)
+        internal Task ScanFolder(string path, Action<Snapshot,CancellationToken> verify=null)
         {
             return RunOperation("正在扫描文件夹", path, true, async token =>
             {
@@ -779,7 +779,11 @@ namespace DirectoryAtlas
                     loadingDetail.Text = Format.N(update.Folders) + " 个目录   ·   " + Format.N(update.Files) + " 个文件"
                         + (update.Skipped > 0 ? "   ·   跳过 " + Format.N(update.Skipped) + " 项" : "") + "\n" + update.Path;
                 });
-                var next = await Task.Run(() => Snapshot.Scan(path, token, progress.Report));
+                var next = await Task.Run(() => {
+                    var scanned=Snapshot.Scan(path,token,progress.Report);
+                    if(verify!=null) verify(scanned,token);
+                    return scanned;
+                });
                 token.ThrowIfCancellationRequested();
                 ShowSnapshot(next, "本地文件夹", null);
             });

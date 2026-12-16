@@ -73,7 +73,18 @@ nav a.active{color:var(--accent)}
 .hero-text{position:relative;z-index:1;padding-bottom:6px}
 .announce{display:inline-flex;line-height:1.35;gap:9px;border-radius:24px;background:#f1f4ff;color:#304cae;font-size:13px;padding:5px 13px 5px 5px;border:1px solid #e0e7ff;margin-bottom:26px;font-weight:500}
 .announce span{background:#dee6ff;color:#254acb;border-radius:12px;padding:2px 9px;font:650 13px/1.4 "Segoe UI",system-ui,sans-serif}
-.announce .icon{stroke-width:2}
+.announce .icon{stroke-width:1;fill:currentColor}
+.announce:hover .icon{transform:scale(1.12)}
+.announce:hover{background:#e4ecff;border-color:#cbd8ff}
+#film{width:min(1250px,94vw);grid-template-rows:auto minmax(0,1fr) auto}
+#film video{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:calc(94dvh - 148px);object-fit:contain;background:#080e20}
+#film-copy{font-size:14px;line-height:1.7;color:#d9e1ff;margin:13px 20px 17px;max-height:65px;overflow:auto}
+#film-copy a{white-space:nowrap;text-decoration:underline;color:#fff;margin-left:8px}
+@media(max-width:830px) and (min-height:521px){
+ #film-copy{max-height:none;overflow:visible;font-size:13px;margin:14px 17px 18px;line-height:1.8}
+ #film video{max-height:calc(96dvh - 218px)}
+}
+@media(max-height:520px){#film video{max-height:calc(96dvh - 65px)}#film-copy{position:absolute;clip-path:inset(50%);height:1px;width:1px}}
 h1{font-size:clamp(48px,4.81vw,73px);letter-spacing:-.032em;line-height:1.24;white-space:nowrap}
 h1 span{position:relative;color:var(--accent);z-index:1}
 h1 svg{position:absolute;left:2%;width:100%;height:.24em;bottom:-.09em;z-index:-1}

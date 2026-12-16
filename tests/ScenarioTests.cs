@@ -140,6 +140,24 @@ namespace DirectoryAtlas
             var back=result.Done.Select(s=>new PlanStep(after.Index[s.Target],PlanAction.Move,s.Source.Parent.Path)).ToArray();
             var reverse=PlanExecutor.Prepare(after,back,token).Run(token,null);
             Check(reverse.Done.Count==2 && File.ReadAllText(b)=="BBBB" && File.ReadAllText(c)=="cccc","rehearsed reverse operation restores exact original files");
+            var start=Snapshot.Scan(root,token,null);
+            var before=start.Index["/draft"];
+            var relocate=new PlanStep(before,PlanAction.Move,"/archive");
+            var changed=PlanExecutor.Prepare(start,new[]{relocate},token).Run(token,null);
+            var refreshed=Snapshot.Scan(root,token,null);
+            Check(changed.Done.Count==1 && PlanIdentity.SameAfterRefresh(before,refreshed,relocate.Target,token),
+                "unchanged moved tree is eligible for reverse rehearsal");
+            string replaced=Path.Combine(dst,"draft","a.txt");
+            File.WriteAllText(replaced,"BBBB");
+            File.SetLastWriteTimeUtc(replaced,DateTime.UtcNow.AddDays(-2));
+            var replacedTree=Snapshot.Scan(root,token,null);
+            Check(!PlanIdentity.SameAfterRefresh(before,replacedTree,relocate.Target,token) &&
+                  !PlanIdentity.SameAfterRefresh(refreshed.Index[relocate.Target],replacedTree,relocate.Target,token),
+                "equal-size descendant changes veto both reverse and pending moves");
+            bool cancelled=false;
+            try{PlanIdentity.SameAfterRefresh(before,refreshed,relocate.Target,new CancellationToken(true));}
+            catch(OperationCanceledException){cancelled=true;}
+            Check(cancelled,"cancellation during post-execution verification");
             var stamp=after.Root.CreationStamp;after.Root.CreationStamp=stamp+1;
             Invalid(()=>PlanExecutor.Prepare(after,back,token),"changed scan root blocked");
         }

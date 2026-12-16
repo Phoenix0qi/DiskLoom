@@ -25,7 +25,7 @@
 - [WizTree](https://diskanalyzer.com/)、[WinDirStat](https://windirstat.net/) 与 [DaisyDisk](https://daisydiskapp.com/) 提供了观察大文件、分支和层级的不同切入点。盘序让同一份待整理清单在矩形、圆环和表格之间切换，再并排显示前后两张图。
 - 参考 [Everything](https://www.voidtools.com/)、[Files](https://files.community/) 与 [Raycast](https://www.raycast.com/) 对搜索和高频操作的处理，保留目录、右键、命令面板和快捷键。装饰效果服从图块可读性。系统材质依据 [Microsoft 的说明](https://learn.microsoft.com/en-us/windows/apps/develop/ui/system-backdrops) 按环境启用。
 - [Obsidian](https://obsidian.md/)、[DaisyDisk](https://daisydiskapp.com/) 和 [BleachBit](https://www.bleachbit.org/) 的产品入口有助于比较不同的信息密度。官网首屏直接给出软件实拍、下载和试用，随后用同一批虚构数据讲清移动和回收的区别。
-- 开源项目阅读包括 [diskus](https://github.com/sharkdp/diskus)、[gdu](https://github.com/dundee/gdu)、[dust](https://github.com/bootandy/dust)、[Czkawka](https://github.com/qarmin/czkawka)、[WinDirStat](https://github.com/WinDirStat/windirstat) 与 [WinMerge](https://github.com/WinMerge/winmerge)。对照重点是扫描范围、数字含义、重复核验、差异表达和发行入口。官网图库使用本项目生成的界面。
+- 开源项目阅读包括 [diskus](https://github.com/sharkdp/diskus)、[gdu](https://github.com/dundee/gdu)、[dust](https://github.com/bootandy/dust)、[Czkawka](https://github.com/qarmin/czkawka)、[WinDirStat](https://github.com/WinDirStat/windirstat) 与 [WinMerge](https://github.com/WinMerge/winmerge)。对照重点是扫描范围、数字含义、重复核验、差异表达和发行入口。官网图库和 28 秒视频使用本项目生成的界面，视频的指针与解说作为演示标注叠加。
 
 ## 尚未解决的场景
 
