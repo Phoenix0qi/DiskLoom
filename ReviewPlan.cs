@@ -17,7 +17,7 @@ namespace DirectoryAtlas
         public static readonly string[] Labels = { "待核对", "保留", "归档", "备份", "迁移" };
         internal sealed class Row
         {
-            public string path, plan, action, destination;
+            public string path, plan, action, destination, fingerprint;
             public bool fromAI;
             public long? bytes;
             public bool? folder, exact;
@@ -29,7 +29,7 @@ namespace DirectoryAtlas
             public Row[] items;
         }
         public readonly Dictionary<Entry,string> Valid = new Dictionary<Entry,string>();
-        public int Skipped, DroppedActions;
+        public int Skipped, DroppedActions, ChangedActions;
         public readonly List<PlanStep> Steps=new List<PlanStep>();
         const int MaxBytes = 16777216;
         static JavaScriptSerializer Serializer() { return new JavaScriptSerializer { MaxJsonLength = MaxBytes, RecursionLimit = 8 }; }
@@ -42,6 +42,7 @@ namespace DirectoryAtlas
                 token.ThrowIfCancellationRequested();
                 PlanStep s; actions.TryGetValue(e,out s);
                 return new Row { path = e.Path, bytes = e.Size, exact = e.Exact, folder = e.Folder, plan = intent(e),
+                    fingerprint=s==null?null:PlanIdentity.Describe(e,e.CreationStamp!=0 && e.WriteStamp!=0,token),
                     action=s==null?null:s.Action==PlanAction.Move?"move":"recycle", destination=s==null?null:s.Folder, fromAI=s!=null && s.FromAI };
             }).ToArray();
             var json = Serializer().Serialize(new Document { version = actions.Count==0 ? 1 : 2, source = data.Name, items = rows });
@@ -76,6 +77,7 @@ namespace DirectoryAtlas
             if (doc == null || (doc.version != 1 && doc.version != 2) || doc.items == null) throw new InvalidDataException("无法识别这份整理计划。");
             if (doc.source != data.Name) throw new InvalidDataException("来源名称不同。请先打开保存计划时使用的数据源。");
             var result = new ReviewPlan();
+            var fingerprints=new Dictionary<Entry,string>();
             foreach (var row in doc.items)
             {
                 token.ThrowIfCancellationRequested();
@@ -85,6 +87,7 @@ namespace DirectoryAtlas
                     row.bytes != e.Size || row.exact != e.Exact || result.Valid.ContainsKey(e)) { result.Skipped++; continue; }
                 result.Valid.Add(e,row.plan);
                 if (doc.version==2 && row.action!=null) {
+                    if(row.fingerprint!=null)fingerprints.Add(e,row.fingerprint);
                     if (row.plan=="保留") result.DroppedActions++;
                     else if(row.action=="move") result.Steps.Add(new PlanStep(e,PlanAction.Move,row.destination,"来自保存的计划，执行前请重新核对",row.fromAI));
                     else if(row.action=="recycle" && !row.fromAI && row.destination==null) result.Steps.Add(new PlanStep(e,PlanAction.Recycle));
@@ -93,6 +96,13 @@ namespace DirectoryAtlas
             }
             try {PlanBook.Validate(data,result.Steps);}
             catch(InvalidDataException) {result.DroppedActions+=result.Steps.Count;result.Steps.Clear();}
+            // Validate the whole graph before computing any directory fingerprints.
+            // Overlapping rows in a malformed plan must never trigger repeated subtree walks.
+            result.ChangedActions=result.Steps.RemoveAll(step=>{
+                string saved;
+                return fingerprints.TryGetValue(step.Source,out saved) && !PlanIdentity.Matches(step.Source,saved,token);
+            });
+            result.DroppedActions+=result.ChangedActions;
             return result;
         }
     }
@@ -131,7 +141,7 @@ namespace DirectoryAtlas
                 MergeDraft(plan);MarkDraftChanged();
                 if (place.View != ViewKind.Review) OpenReview(); else Refresh();
                 ShowInfo("整理计划已核对", "新加入 " + Format.N(count) + " 项，保留已有标记 " + Format.N(plan.Valid.Count-count) +
-                    " 项，跳过 " + Format.N(plan.Skipped) + " 项。已恢复 "+Format.N(ActiveSteps().Count())+" 个预演步骤，忽略 "+plan.DroppedActions+" 个无效步骤。\n\n仅按来源名称、相对路径、种类和大小状态核对当前快照。缺失、变化或无效的项目已跳过。同名同大小仍需核对内容。没有改动原文件。");
+                    " 项，跳过 " + Format.N(plan.Skipped) + " 项。已恢复 "+Format.N(ActiveSteps().Count())+" 个预演步骤，忽略 "+plan.DroppedActions+" 个无效步骤。"+(plan.ChangedActions>0?"其中 "+plan.ChangedActions+" 项的时间或目录明细已变化或无法核实，已保留标记供你重新安排。":"")+"\n\n按来源名称、相对路径、种类及大小核对。有记录时会额外比对时间和子项。没有读取文件正文或改动原件。");
             });
         }
     }

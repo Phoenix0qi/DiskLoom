@@ -20,6 +20,8 @@ namespace DirectoryAtlas
         CommandWindow MakeCommands()
         {
             var p = new CommandWindow { Owner=this };
+            p.Add("关于盘序","","版本 更新 下载 环境信息 反馈 GitHub",About);
+            if(data!=null && !startPage.IsVisible)p.Add("统计范围与扫描报告","","跳过 完整 耗时 速度 并发",SourceInfo);
             p.Add("隐私与本机记录","","最近文件 清除 收藏 数据 隐私",Privacy);
             if (startPage.IsVisible) {
                 if (data!=null) p.Add("返回正在浏览的目录","Esc","继续 工作区",()=>ShowStart(false));

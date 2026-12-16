@@ -17,7 +17,7 @@ namespace DirectoryAtlas
         void StartWork(string label)
         {
             working=new CancellationTokenSource();
-            header.IsEnabled=body.IsEnabled=check.IsEnabled=close.IsEnabled=save.IsEnabled=undo.IsEnabled=false;
+            header.IsEnabled=body.IsEnabled=check.IsEnabled=close.IsEnabled=save.IsEnabled=undo.IsEnabled=redo.IsEnabled=false;
             stop.Visibility=Visibility.Visible;Note(label);
         }
         void EndWork()
@@ -90,7 +90,7 @@ namespace DirectoryAtlas
                 if(s.Source.Folder)text.Append("  ·  含 "+Format.N(s.Source.FileCount)+" 个文件");
                 text.Append("   →   ").AppendLine(s.Target??"Windows 回收站").AppendLine();
             }
-            return Show(owner,"确认实际操作",head,plan.Root,text.ToString(),plan.BinCount>0 ?
+            return Show(owner,"确认实际操作",head,Shell.VisiblePath(plan.Root),text.ToString(),plan.BinCount>0 ?
                 "回收站空间受 Windows 设置影响。同步目录的更改可能传播到其他设备，请先备份。":"只在本次扫描范围内移动，遇到冲突会停止。同步目录的更改可能传播到其他设备。",
                 true,plan.BinCount>0);
         }

@@ -83,6 +83,18 @@ namespace DirectoryAtlas
             Check(studio.After.Rings.Segments.Count>0 && studio.Before.Rings.Segments.Count>0,"paired rings");
             studio.Undo();
             Check(studio.Steps.Count==2,"one-step undo");
+            studio.Redo();
+            Check(studio.Steps.Count==3 && Get<ListBox>(studio,"list").SelectedItems.Count==1,"redo restores just the edited selection");
+            Get<TextBox>(studio,"dest").Text="/自定义目录";
+            studio.Switch(false);studio.Switch(true);
+            Check(Get<TextBox>(studio,"dest").Text=="/自定义目录","switching charts preserves an unsubmitted destination");
+            studio.Undo();
+            studio.Choose(new[]{a});
+            studio.RemoveSelected(true);
+            Check(Get<ListBox>(studio,"list").SelectedItems.Count==1 && studio.Items.Count==2 &&
+                !Get<Button>(studio,"redo").IsEnabled,"removal never selects every other entry and new edits clear redo");
+            studio.Undo();
+            Check(studio.Items.Count==3 && ((StudioRow)Get<ListBox>(studio,"list").SelectedItem).Item==a,"undo restores selection");
             studio.Width=900;studio.Height=610;await Shot(studio,"narrow");studio.Close();
             var dialog=new InsightWindow(data,data.Root,e=>{},request);
             Show(dialog);

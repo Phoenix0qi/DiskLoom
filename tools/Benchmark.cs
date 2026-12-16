@@ -53,19 +53,27 @@ namespace DirectoryAtlas
                 label,samples[n/2],String.Join(",",samples),dirs,files,size,managed/1024);
         }
         static void Main(string[] args) {
-            root=Path.Combine(Path.GetTempPath(),"DiskLoom-benchmark-v3");
-            if (args.Length > 0 && args[0]=="prepare") { Prepare(); return; }
-            if (!Directory.Exists(root)) throw new Exception("Run prepare first.");
+            if (args.Length == 1 && args[0]=="prepare") {
+                root=Path.Combine(Path.GetTempPath(),"DiskLoom-benchmark-"+Guid.NewGuid().ToString("N"));
+                if(Directory.Exists(root))throw new IOException("Please retry with a fresh directory.");
+                Prepare();
+                File.WriteAllText(Path.Combine(root,"fixture.id"),"DiskLoom-v3");
+                Console.WriteLine(root);
+                return;
+            }
+            if (args.Length<1 || !Directory.Exists(args[0])) throw new Exception("Run prepare first, then pass its output directory.");
+            root=Path.GetFullPath(args[0]);
+            if (File.ReadAllText(Path.Combine(root,"fixture.id"))!="DiskLoom-v3") throw new InvalidDataException("Expected a generated fixture.");
             var token=CancellationToken.None;
             Measure("fanout",7,()=>Snapshot.Scan(Path.Combine(root,"fanout"),token,_=>{}));
             Measure("wide",7,()=>Snapshot.Scan(Path.Combine(root,"wide"),token,_=>{}));
-            if (args.Length > 0 && args[0]=="scan") return;
+            if (args.Length > 1 && args[1]=="scan") return;
             Measure("JSONL",3,()=>Snapshot.Open(Path.Combine(root,"fixture.jsonl"),token));
             var current=Snapshot.Open(Path.Combine(root,"fixture.jsonl"),token);
-            string temp=Path.Combine(root,"export.jsonl.gz");
+            string temp=Path.Combine(root,"export-"+Guid.NewGuid().ToString("N")+".jsonl.gz");
             Measure("GZip save",3,()=>{current.SaveGzip(temp,token);return current;});
             Measure("GZip load",3,()=>Snapshot.Open(temp,token));
-            if (args.Length>0 && File.Exists(args[0])) Measure("External metadata",1,()=>Snapshot.Open(args[0],token));
+            if (args.Length>1 && File.Exists(args[1])) Measure("External metadata",1,()=>Snapshot.Open(args[1],token));
         }
     }
 }

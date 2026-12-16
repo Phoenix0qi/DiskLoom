@@ -13,6 +13,7 @@ namespace DirectoryAtlas
     {
         internal readonly List<PlanStep> Done=new List<PlanStep>();
         internal readonly List<string> Created=new List<string>();
+        internal readonly Dictionary<string,long> CreatedAt=new Dictionary<string,long>(PlanPath.Comparer);
         internal string Error;
         internal bool Stopped;
         internal int Total;
@@ -58,12 +59,15 @@ namespace DirectoryAtlas
                 {
                     token.ThrowIfCancellationRequested();
                     if(progress!=null) progress(receipt.Done.Count,step.Source.Name);
+                    token.ThrowIfCancellationRequested();
+                    PlanExecutor.VerifyRoot(snapshot,root);
                     string from=PlanExecutor.PathAt(root,step.Source.Path);
                     if(step.Action==PlanAction.Move) {
+                        PlanExecutor.CheckDestination(snapshot,root,step,receipt);
                         PlanExecutor.MakeFolders(root,step.Folder,receipt,token);
                         string to=PlanExecutor.PathAt(root,step.Target);
-                        PlanExecutor.CheckTarget(root,step);
                         PlanExecutor.VerifySource(root,step.Source,token);
+                        PlanExecutor.CheckDestination(snapshot,root,step,receipt);
                         token.ThrowIfCancellationRequested();
                         PlanExecutor.Move(from,to);
                     } else {
@@ -148,6 +152,7 @@ namespace DirectoryAtlas
             string drive=Path.GetPathRoot(path);
             if(path.Length>3) path=path.TrimEnd('\\');
             foreach(string p in Protected) if (Under(path,p)) throw new IOException("请选择个人数据目录，不能直接整理系统或应用目录。");
+            VerifyRoot(data,path);
             RequireOrdinary(drive,File.GetAttributes(drive),true);
             string current=drive;
             foreach(string part in path.Substring(drive.Length).Split(new[]{'\\'},StringSplitOptions.RemoveEmptyEntries)) {
@@ -156,6 +161,13 @@ namespace DirectoryAtlas
             }
             return path;
         }
+        internal static void VerifyRoot(Snapshot data,string root)
+        {
+            if(!CanApply(data) || data.Root.CreationStamp==0 ||
+               Directory.GetCreationTimeUtc(root).ToFileTimeUtc()!=data.Root.CreationStamp)
+                throw new IOException("扫描位置已变化或无法验证。请重新扫描。");
+        }
+
         static void CheckParents(string root,string folder,bool mayCreate)
         {
             RequireOrdinary(root,File.GetAttributes(root),true);
@@ -172,9 +184,24 @@ namespace DirectoryAtlas
             }
         }
 
-        internal static void CheckTarget(string root,PlanStep step)
+        internal static void CheckDestination(Snapshot data,string root,PlanStep step,PlanReceipt receipt)
         {
             CheckParents(root,step.Folder,true);
+            foreach(string path in PlanPath.Lineage(step.Folder)) {
+                if(path=="/")break;
+                string full=PathAt(root,path);
+                Entry seen;
+                long created;
+                if(data.Index.TryGetValue(path,out seen))created=seen.CreationStamp;
+                else if(receipt==null || !receipt.CreatedAt.TryGetValue(path,out created)) {
+                    FileAttributes attrs;
+                    if(Attributes(full,out attrs))
+                        throw new IOException("扫描后出现了新的目标目录，请重新扫描。"+path);
+                    continue;
+                }
+                if(created==0 || !Directory.Exists(full) || Directory.GetCreationTimeUtc(full).ToFileTimeUtc()!=created)
+                    throw new IOException("目标目录已变化，请重新扫描。"+path);
+            }
             string to=PathAt(root,step.Target); FileAttributes a;
             if(Attributes(to,out a)) throw new IOException("目标已存在，不会覆盖。"+to);
         }
@@ -191,6 +218,7 @@ namespace DirectoryAtlas
                 if(!Attributes(dest,out a)) {
                     Directory.CreateDirectory(dest);
                     receipt.Created.Add(path);
+                    receipt.CreatedAt[path]=Directory.GetCreationTimeUtc(dest).ToFileTimeUtc();
                     a=File.GetAttributes(dest);
                 }
                 RequireOrdinary(dest,a,true);
@@ -245,14 +273,7 @@ namespace DirectoryAtlas
             {
                 VerifySource(root,step.Source,token);
                 if(step.Action==PlanAction.Move) {
-                    CheckTarget(root,step);
-                    // Missing existing targets must not silently turn into freshly-created paths.
-                    Entry existing;
-                    foreach(var path in PlanPath.Lineage(step.Folder))
-                        if(source.Index.TryGetValue(path,out existing)) {
-                            if(!Directory.Exists(PathAt(root,path))) throw Changed(existing);
-                            break;
-                        }
+                    CheckDestination(source,root,step,null);
                 }
             }
             return root;

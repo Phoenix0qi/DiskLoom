@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using Microsoft.Win32;
@@ -114,6 +116,46 @@ namespace DirectoryAtlas
             return null;
         }
 
+        [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+        static extern int GetPackagesByPackageFamily(string family,ref uint count,
+            [Out] IntPtr[] fullNames,ref uint length,IntPtr buffer);
+        [DllImport("kernel32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
+        static extern int GetPackagePathByFullName(string fullName,ref uint length,StringBuilder folder);
+
+        // Ask the Windows package manager for this publisher's installed app instead of
+        // trusting a similarly named executable on PATH or a directory found by globbing.
+        static AgentBinary CodexStore()
+        {
+            const string family="OpenAI.Codex_2p2nqsd0c76g0";
+            uint count=0,chars=0;
+            try {
+                if(GetPackagesByPackageFamily(family,ref count,null,ref chars,IntPtr.Zero)!=122 ||
+                    count==0 || count>128 || chars==0 || chars>65536)return null;
+                var names=new IntPtr[count];
+                var memory=Marshal.AllocHGlobal(checked((int)chars*2));
+                try {
+                    if(GetPackagesByPackageFamily(family,ref count,names,ref chars,memory)!=0)return null;
+                    AgentBinary best=null;
+                    Version version=new Version(0,0);
+                    for(int i=0;i<count;i++) {
+                        if(names[i]==IntPtr.Zero)continue;
+                        string name=Marshal.PtrToStringUni(names[i]);
+                        string[] parts=name.Split('_');
+                        Version candidate;
+                        if(parts.Length!=5 || parts[0]!="OpenAI.Codex" || parts[4]!="2p2nqsd0c76g0" ||
+                           !Version.TryParse(parts[1],out candidate) || candidate<=version)continue;
+                        uint length=0;
+                        if(GetPackagePathByFullName(name,ref length,null)!=122 || length==0 || length>32768)continue;
+                        var path=new StringBuilder((int)length);
+                        if(GetPackagePathByFullName(name,ref length,path)!=0)continue;
+                        var binary=Native(Path.Combine(path.ToString(),@"app\resources\codex.exe"));
+                        if(binary!=null) { best=binary;version=candidate; }
+                    }
+                    return best;
+                } finally {Marshal.FreeHGlobal(memory);}
+            } catch(EntryPointNotFoundException) {return null;}
+        }
+
         static AgentBinary CodexDesktop(string local)
         {
             var dir=Local(Path.Combine(local,@"OpenAI\Codex\bin"),true);
@@ -181,7 +223,7 @@ namespace DirectoryAtlas
                 if (binary!=null) return binary;
             }
             if (id=="codex")
-                return Try(()=>CodexDesktop(local)) ?? Native(Path.Combine(local,@"Microsoft\WinGet\Packages",CodexKey,"codex.exe"));
+                return Try(()=>CodexDesktop(local)) ?? Native(Path.Combine(local,@"Microsoft\WinGet\Packages",CodexKey,"codex.exe")) ?? Try(()=>CodexStore());
             return null;
         }
     }

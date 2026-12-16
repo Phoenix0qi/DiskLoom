@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -209,7 +208,7 @@ namespace DirectoryAtlas
         static Snapshot Read(Stream stream, bool gz, bool lines, bool detectGzipContents, CancellationToken token = default(CancellationToken))
         {
             var result = new Snapshot();
-            using (var input = gz ? (Stream)new GZipStream(stream, CompressionMode.Decompress, true) : stream)
+            using (var input = gz ? (Stream)new SnapshotGzip(stream) : stream)
             using (var text = new StreamReader(input, new UTF8Encoding(false, true), true, 65536))
             {
                 var reader=new SnapshotReader(text,token);

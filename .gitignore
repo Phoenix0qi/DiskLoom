@@ -1,4 +1,12 @@
 *.exe
+*.msi
+*.cab
+*.msm
+*.pfx
+*.snk
+*.key
+.env
+.env.*
 *.pdb
 *.dll
 *.zip

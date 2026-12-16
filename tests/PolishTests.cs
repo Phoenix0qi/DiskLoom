@@ -27,6 +27,10 @@ namespace DirectoryAtlas
             UpdateLayout();await Task.Delay(120);
             var a=data.Index["/影像档案/访谈原片/上午场.mov"];
             var b=data.Index["/音频工程/现场录音.wav"];
+            var support=SupportText();
+            check(support.Contains("DiskLoom") && !support.Contains(data.Name) && !support.Contains(a.Name) && !support.Contains(a.Path),"support text omits user file information");
+            var coverage=SourceText(data);
+            check(coverage.Contains("逻辑大小") && coverage.Contains("预演") && coverage.Contains("没有逐个文件的明细"),"scan report distinguishes partial data");
             var item=side.SelectedItem;
             map.PreviewChanged(new MapItem{Node=a,Size=a.Size});
             check(linkedRow!=null && linkedRow.Item==a.Parent.Parent && linkedRow.Linked && item==side.SelectedItem,"hover reveals nearest visible parent without changing selection");

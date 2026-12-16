@@ -43,6 +43,11 @@ namespace DirectoryAtlas
             if (display.Length == 2 && display[1] == ':') display += "\\";
             var result = new Snapshot { Name = name, RootPath = display, ScannedRoot = display, LiveScan = true, CapturedAt = DateTimeOffset.Now.ToString("o", CultureInfo.InvariantCulture) };
             result.Root = new Entry("/", name, null, true) { ListedComplete = true };
+            // Capture the scan root once for live plan validation. Extended paths may
+            // exceed the managed API's limits and remain available for visualization.
+            try { result.Root.CreationStamp=Directory.GetCreationTimeUtc(display).ToFileTimeUtc(); }
+            catch(IOException) {} catch(UnauthorizedAccessException) {} catch(ArgumentException) {}
+            catch(NotSupportedException) {} catch(System.Security.SecurityException) {}
             var state = new Scanner(result,nativeRoot,progress,token);
             if (progress!=null) progress(new ScanProgress(0,0,0,"/"));
             if (workers<=0) workers=LocalDirectory.ScanWidth(display);

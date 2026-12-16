@@ -124,8 +124,9 @@ footer{padding:40px 0 24px;display:flex;justify-content:space-between;gap:12px;f
 <li>单击左图中的项目加入清单，或多选清单项目。开启「高亮待整理」让其他项目变灰。在矩形图、环形图之间切换，按需展开层级。</li>
 <li>拖向文件夹，或在「目标目录」输入相对路径，如 <code>/旅行影像</code>，点「预演移动」。可填尚不存在的子目录。也可点「按类型整理」生成离线方案。</li>
 <li>选择要回收的项目，点「预演回收」或按 <kbd>Delete</kbd>。这里只预演。点「还原操作」保留标记，点「移出」同时取消标记。</li>
-<li>按 <kbd>Ctrl+Z</kbd> 撤销预演中的改动。用「保存计划」写出 <code>.atlas-plan</code>，回到主界面后可从「更多 → 载入整理计划」继续。</li>
+<li>按 <kbd>Ctrl+Z</kbd> 撤销预演中的改动，按 <kbd>Ctrl+Y</kbd> 重做。用「保存计划」写出 <code>.atlas-plan</code>，回到主界面后可从「更多 → 载入整理计划」继续。</li>
 </ol>
+<p>从本机扫描结果保存的计划会记录文件时间，目录操作还会记录子项的元数据摘要。重新载入时核对不上的操作会被跳过。快照中的文件可能没有时间信息，大小相同也请检查原件。</p>
 <p>同一批操作不能同时移动父目录及其子项。建议先整理子项，再重新扫描。不要覆盖已有同名项目。需要跨盘移动时，请另行备份并在资源管理器中核实。</p>
 </section>
 <section id="ai"><h2>04　AI 建议</h2>
@@ -148,6 +149,7 @@ footer{padding:40px 0 24px;display:flex;justify-content:space-between;gap:12px;f
 <p class="note">实际执行没有整批自动回滚。Ctrl+Z 撤销标记或预演修改。系统回收站有空间与保留期限限制，请保留重要文件的独立备份。</p>
 </section>
 <section id="data"><h2>06　快照与对比</h2>
+<p>在「更多 → 统计范围与扫描报告」查看计时、跳过示例与明细覆盖情况。图表按逻辑字节统计，压缩、云占位符、硬链接和系统保留空间会让结果与系统显示的已用空间不同。</p>
 <p>点「存快照」将整个数据源保存为 <code>.jsonl.gz</code>。压缩后可离线浏览。点「导入」打开 JSON、JSONL、NDJSON 或其 Gzip 版本。继续使用目录图谱 2.x 的快照时，先留一份原件。</p>
 <p>按 <kbd>Ctrl+D</kbd> 或一次拖入两份快照，对比同一范围的两个时间点。对比依赖列出的路径与大小。同一文件改名或移动可能显示为一增一减。大小未变也不能证明内容未变。</p>
 <p>要分享一张清单，可从当前视图导出 CSV 或 Markdown。搜索页区分当前页和全部匹配项。分享前查看导出文件，移除个人名称与敏感路径。</p>
@@ -156,6 +158,7 @@ footer{padding:40px 0 24px;display:flex;justify-content:space-between;gap:12px;f
 <ul>
 <li>普通扫描只读取文件系统元数据。本机核对重复内容和查找原文时会读取相应内容。查看分析无需注册盘序账号。</li>
 <li>「更多 → 隐私与本机记录」可关闭最近快照记录和程序目录发现，或清除历史与搜索收藏。偏好位于当前用户注册表 <code>HKCU&#92;Software&#92;DirectoryAtlas</code>。清除历史不会删除文件。</li>
+<li>从已关联的快照打开本地项目，或打开脚本、快捷方式等非常规文件时，先核对确认框中的完整路径。无法确认来源时，改用「在资源管理器中显示」。</li>
 <li>新快照默认省略本机根路径。文件名、相对路径、计划和你输入的备注仍可能泄露信息。即使导出时包含本机根路径，导入后也不能直接执行计划。</li>
 <li>启动时只会自动打开程序目录下名为 <code>默认快照.jsonl.gz</code> 的快照。关闭「从程序目录查找快照」可禁用此行为。</li>
 <li>外观按钮提供云白、陶砂、花信、星夜、暮紫、石墨。按 <kbd>Ctrl</kbd> 加 <kbd>+</kbd> 或 <kbd>−</kbd> 缩放界面，<kbd>Ctrl+0</kbd> 恢复。可用范围还受窗口空间限制。</li>
@@ -181,6 +184,7 @@ footer{padding:40px 0 24px;display:flex;justify-content:space-between;gap:12px;f
 <tr><td><kbd>Ctrl+R</kbd></td><td>打开或离开待整理清单</td></tr>
 <tr><td><kbd>Ctrl+M</kbd></td><td>整理预演与 AI 建议</td></tr>
 <tr><td><kbd>Ctrl+Z</kbd></td><td>撤销标记或当前预演修改</td></tr>
+<tr><td><kbd>Ctrl+Y</kbd></td><td>重做刚撤销的预演</td></tr>
 <tr><td><kbd>Delete</kbd></td><td>预演移到回收站</td></tr>
 <tr><td><kbd>Ctrl+A</kbd></td><td>全选表格、当前页或预演清单</td></tr>
 <tr><td><kbd>Ctrl+C</kbd></td><td>复制项目路径</td></tr>
@@ -198,7 +202,7 @@ footer{padding:40px 0 24px;display:flex;justify-content:space-between;gap:12px;f
 <details><summary>扫描结果和磁盘属性不一样怎么办？</summary><p>先核对根目录、权限和跳过记录。不要用已知下限推算可回收空间。这里统计逻辑字节，系统磁盘属性还会反映实际分配、文件系统和保留空间。</p></details>
 <details><summary>没有检测到可用模型怎么办？</summary><p>先确认对应工具在本机已能独立工作。可使用「其他 AI」手动导入回复，也可直接点「按类型整理」。本地分类、扫描、预演、保存和执行均无需模型。</p></details>
 <details><summary>如何退出、卸载或返回旧版本？</summary><p>先保存整理计划，右键托盘图标退出。安装版从 Windows 的「设置 → 应用」卸载。便携版退出后可独立存放。请保留旧程序、旧快照和备份，旧版本可能无法识别新的预演步骤。切换软件版本不会撤销实际文件操作。</p></details>
-<details><summary>如何报告问题？</summary><p>在项目 Issues 附上版本、Windows 版本、缩放比例、复现步骤和脱敏后的截图。出错时可在 <code>%TEMP%</code> 找到本机日志「盘序 DiskLoom-错误日志.txt」。日志可能包含路径，避免直接上传原件。</p></details>
+<details><summary>如何报告问题？</summary><p>在「更多 → 关于盘序」复制版本与显示环境信息。提交到项目 Issues 时附上复现步骤和脱敏后的截图。出错时可在 <code>%TEMP%</code> 找到本机日志「盘序 DiskLoom-错误日志.txt」。日志可能包含路径，避免直接上传原件。</p></details>
 </section>
 <footer><a href="https://github.com/Phoenix0qi/DiskLoom" rel="noreferrer">GitHub 项目 ↗</a><a href="https://github.com/Phoenix0qi/DiskLoom/issues" rel="noreferrer">反馈问题 ↗</a><a href="#top">回到顶部 ↑</a></footer>
 </main></div>

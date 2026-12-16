@@ -853,8 +853,8 @@ namespace DirectoryAtlas
 
         void ShowSnapshot(Snapshot next, string kind, string file)
         {
-            if (background != null) background.Cancel();
             if(!LeaveDraft(next))return;
+            if (background != null) background.Cancel();
             if(next!=reverseSource){reverseSource=null;reverseMoves=null;}
             found=null; countOwner=null; SwitchReview(next); rings.SetFolder(null);
             table.ItemsSource = null; visibleRows.Clear(); typesBody.Children.Clear();
@@ -945,6 +945,7 @@ namespace DirectoryAtlas
             Theme.Item(menu, "主页：磁盘与快照", "\uE80F", delegate { ShowStart(true); });
             if (data != null)
             {
+                Theme.Item(menu,"统计范围与扫描报告","\uE946",SourceInfo);
                 bool local = data.RootPath != null && Directory.Exists(data.RootPath);
                 Theme.Item(menu, "重新扫描", "\uE72C", delegate { Rescan(); }, local && data.Parent == null, "仅关联了本地文件夹的数据源可以重新扫描").InputGestureText = "F5";
                 if (data.Parent == null) Theme.Item(menu, local ? "更换关联的本地文件夹…" : "关联本地文件夹…", "\uE838", AssociateFolder);
@@ -963,6 +964,7 @@ namespace DirectoryAtlas
             if (data != null && !startPage.IsVisible) Theme.Item(menu,"分析所选项目","\uEB05", () => Analyze(selection != null && selection.Entry != null ? selection.Entry : place.Folder)).InputGestureText = "Ctrl+K";
             if (data != null && !startPage.IsVisible) {
                 Theme.Item(menu,"整理预演与 AI 建议","\uE8DE",StartStudio).InputGestureText="Ctrl+M";
+                Theme.Item(menu,"统计范围与扫描报告","\uE946",SourceInfo);
                 if (recentOperation!=null)Theme.Item(menu,"最近一次操作记录","\uE823",()=>ExecutionSheet.Report(this,recentOperation));
                 if (reverseSource==data && reverseMoves!=null && reverseMoves.Count>0)Theme.Item(menu,"预演移回原位置","\uE7A7",ReverseRecent);
                 Theme.Item(menu,"AI 解读所选项目","\uE945",AskSelected).InputGestureText = "Ctrl+Shift+K";
@@ -989,6 +991,7 @@ namespace DirectoryAtlas
             Theme.Item(menu,"隐私与本机记录…","\uE72E",Privacy);
             Theme.Item(menu, "交互使用手册", "\uE736", ShowGuide).InputGestureText="F1";
             Theme.Item(menu, "快捷键与操作说明", "\uE897", ShowHelp);
+            Theme.Item(menu,"关于盘序…","\uE946",About);
             menu.PlacementTarget = moreButton; menu.Placement = PlacementMode.Bottom;
             menu.IsOpen = true;
         }
@@ -1795,6 +1798,12 @@ namespace DirectoryAtlas
         {
             var path = LocalPath(e);
             if (path == null) { Toast("本地找不到该项目"); return; }
+            if (Shell.NeedsApproval(path, e.Folder, data.LiveScan)) {
+                var reason = data.LiveScan ? "打开此项可能运行程序、脚本或关联应用。" :
+                    "这份快照关联了本地目录，实际文件可能已经变化。打开此项可能运行关联程序。";
+                if (!Confirm("确认打开本机项目", reason + "\n只打开你信任的项目。不确定时，可以在资源管理器中定位。\n\n" +
+                    Shell.VisiblePath(path), "确认打开")) return;
+            }
             try { Shell.Open(path); } catch (Exception ex) { ShowInfo("无法打开", ex.Message); }
         }
 
@@ -1954,15 +1963,16 @@ namespace DirectoryAtlas
         Window Dialog(string heading, string message, out StackPanel buttons)
         {
             var dialog = new Window { Title = "盘序 DiskLoom", Owner = this, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-                Background = Theme.Panel, Foreground = Theme.TextColor, FontFamily = Theme.Font, Width = 500, SizeToContent = SizeToContent.Height, MaxHeight = 640,
+                Background = Theme.Panel, Foreground = Theme.TextColor, FontFamily = Theme.Font, Width = Math.Min(535,SystemParameters.WorkArea.Width), MinWidth=Math.Min(390,SystemParameters.WorkArea.Width), SizeToContent = SizeToContent.Height, MaxHeight = Math.Min(690,SystemParameters.WorkArea.Height),
                 ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false };
-            var stack = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
-            var title = Theme.Text(heading, 18, Theme.TextColor, FontWeights.SemiBold); title.TextWrapping = TextWrapping.Wrap; stack.Children.Add(title);
+            var stack = new Grid { Margin = new Thickness(24, 20, 24, 20) };
+            Theme.Rows(stack,0,-1,0);
+            var title = Theme.Text(heading, 18, Theme.TextColor, FontWeights.SemiBold); title.TextWrapping = TextWrapping.Wrap; Theme.Put(stack,title);
             var text = new TextBox { Text = message, IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Foreground = Theme.Muted, Background = Brushes.Transparent, BorderThickness = new Thickness(0),
                 FontSize = 13, FontFamily = Theme.Font, Margin = new Thickness(0, 12, 0, 18), MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            stack.Children.Add(text);
+            Theme.Put(stack,text,0,1);
             buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            stack.Children.Add(buttons);
+            Theme.Put(stack,buttons,0,2);
             dialog.Content = stack; dialog.SourceInitialized += delegate { Theme.TitleBar(dialog); };
             return dialog;
         }

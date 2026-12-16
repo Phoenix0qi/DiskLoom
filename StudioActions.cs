@@ -34,9 +34,9 @@ namespace DirectoryAtlas
                 else foreach(StudioRow row in list.Items) if(set.Contains(row.Item)) list.SelectedItems.Add(row);
                 if(list.SelectedItems.Count==1) list.ScrollIntoView(list.SelectedItem);
             } finally {rendering=false;}
-            SyncSelection();
+            SyncSelection(true);
         }
-        void SyncSelection()
+        void SyncSelection(bool reflectTarget=false)
         {
             var choices=Selected();
             var counted=PlanBook.Outer(choices);
@@ -48,9 +48,12 @@ namespace DirectoryAtlas
             auto.IsEnabled=assistant.IsEnabled=choices.Count>0 || Items.Count==0;
             all.IsEnabled=save.IsEnabled=Items.Count>0;
             check.IsEnabled=Steps.Count>0 && PlanExecutor.CanApply(data) && working==null;
-            undo.IsEnabled=history.Count>0;
+            check.ToolTip=!PlanExecutor.CanApply(data)?"此图谱仅可预演。请先扫描本机目录，再载入计划。":
+                Steps.Count==0?"请先预演至少一项移动或回收。":"先逐项预检，再核对确认单。";
+            undo.IsEnabled=history.Count>0 && working==null;
+            redo.IsEnabled=future.Count>0 && working==null;
             Entry single=choices.Count==1?choices[0]:null;
-            if(single!=null && !dest.IsKeyboardFocusWithin) {
+            if(reflectTarget && single!=null && !dest.IsKeyboardFocusWithin) {
                 var chosen=(StudioRow)list.SelectedItem;
                 if(chosen.Step!=null && chosen.Step.Folder!=null)dest.Text=chosen.Step.Folder;
             }
@@ -111,19 +114,32 @@ namespace DirectoryAtlas
             if(beforePath!="/" && !data.Index.ContainsKey(beforePath)) beforePath=OriginalPath(afterPath);
             RefreshCharts();
         }
+        HistoryItem CaptureHistory()
+        {
+            return new HistoryItem{
+                Items=new List<Entry>(Items),Steps=new List<PlanStep>(Steps),Selected=Selected(),
+                Before=beforePath,After=afterPath,Target=dest.Text
+            };
+        }
         void Remember()
         {
-            Saved=false;
-            if (history.Count>=20)history.RemoveAt(0);
-            history.Add(Tuple.Create(new List<Entry>(Items),new List<PlanStep>(Steps)));
+            Saved=false;future.Clear();
+            if(history.Count>=20)history.RemoveAt(0);
+            history.Add(CaptureHistory());
         }
-        internal void Undo()
+        void RestoreHistory(List<HistoryItem> from,List<HistoryItem> to,string note)
         {
-            if(history.Count==0)return;
+            if(working!=null || from.Count==0)return;
             Saved=false;
-            var state=history.Last();history.RemoveAt(history.Count-1);
-            Items=state.Item1;Steps=state.Item2;Rebuild(Items);Note("已撤销上一步预演。");
+            var state=from.Last();from.RemoveAt(from.Count-1);to.Add(CaptureHistory());
+            Items=state.Items;Steps=state.Steps;
+            beforePath=state.Before;afterPath=state.After;
+            Rebuild(state.Selected);
+            dest.Text=state.Target;
+            Note(note);
         }
+        internal void Undo() { RestoreHistory(history,future,"已撤销上一步预演。"); }
+        internal void Redo() { RestoreHistory(future,history,"已重做上一步预演。"); }
 
         internal void Pick(Entry item)
         {
@@ -139,8 +155,10 @@ namespace DirectoryAtlas
             if(set.Count==0)return;
             Remember();
             Steps.RemoveAll(s=>set.Contains(s.Source));
-            if(drop)Items.RemoveAll(e=>set.Contains(e));
-            Rebuild(drop?Items:set.AsEnumerable());
+            int next=Math.Max(0,list.SelectedIndex);
+            if(drop) Items.RemoveAll(e=>set.Contains(e));
+            // Removing a few entries should never silently select every remaining item.
+            Rebuild(drop?Items.Skip(Math.Max(0,Math.Min(next,Items.Count-1))).Take(1):set.AsEnumerable());
             Note(drop?"已移出待整理。原文件未改动。":"选中项目已还原到整理前的位置。");
         }
         internal bool Stage(IEnumerable<PlanStep> proposals)
@@ -232,6 +250,7 @@ namespace DirectoryAtlas
             if(Keyboard.FocusedElement is TextBox) { if(e.Key==Key.Enter) {MoveToText();e.Handled=true;}return;}
             if(Keyboard.Modifiers==ModifierKeys.Control) {
                 if(e.Key==Key.Z)Undo();
+                else if(e.Key==Key.Y)Redo();
                 else if(e.Key==Key.A)list.SelectAll();
                 else if(e.Key==Key.D1 || e.Key==Key.D6)Switch(e.Key==Key.D6);
                 else return;

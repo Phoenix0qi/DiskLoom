@@ -38,8 +38,8 @@ namespace DirectoryAtlas
         internal static string Name(string path) { return path.Substring(path.LastIndexOf('/')+1); }
         internal static string Normalize(string text)
         {
-            string path=(text??"").Trim().Replace('\\','/');
-            if (path=="") throw new InvalidDataException("请输入目标目录。用 / 表示当前扫描的根目录。");
+            string path=(text??"").Replace('\\','/');
+            if (String.IsNullOrWhiteSpace(path)) throw new InvalidDataException("请输入目标目录。用 / 表示当前扫描的根目录。");
             if (path.StartsWith("//",StringComparison.Ordinal)) throw new InvalidDataException("请选择扫描范围内的目录。");
             if (path[0]!='/') path="/"+path;
             if (path.Length>1 && path.EndsWith("/",StringComparison.Ordinal)) path=path.Substring(0,path.Length-1);
@@ -60,7 +60,7 @@ namespace DirectoryAtlas
         {
             if (path=="/") return;
             if (String.IsNullOrEmpty(path) || path[0]!='/' || path.Length>32767 ||
-                path.Substring(1).Split('/').Any(n=>!ValidName(n)))
+                path.Count(c=>c=='/')>1024 || path.Substring(1).Split('/').Any(n=>!ValidName(n)))
                 throw new InvalidDataException("请输入扫描范围内的相对目录，例如 /归档/相片。不能包含盘符、..、设备名或无效字符。");
         }
         internal static bool Within(string child,string ancestor)
@@ -220,13 +220,16 @@ namespace DirectoryAtlas
         void EnsureFolder(string path)
         {
             if (source.Index.ContainsKey(path) || newFolders.ContainsKey(path)) return;
-            foreach(var p in PlanPath.Lineage(path).Reverse()) {
-                if(source.Index.ContainsKey(p)||newFolders.ContainsKey(p)) continue;
+            // Visit each ancestor once. A deep chain of new folders contributes one
+            // additional directory at every level, cumulatively, up to the root.
+            int added=0;
+            foreach(var p in PlanPath.Lineage(path)) {
+                if(added>0)Change(p).Dirs+=added;
+                if(source.Index.ContainsKey(p)||newFolders.ContainsKey(p))continue;
                 var folder=new Entry(p,PlanPath.Name(p),null,true) {Exact=true,ListedComplete=true,Defined=true};
                 newFolders.Add(p,folder);
-                var parent=PlanPath.Parent(p);
-                Change(parent).Arrivals.Add(folder);
-                foreach(var a in PlanPath.Lineage(parent)) Change(a).Dirs++;
+                Change(PlanPath.Parent(p)).Arrivals.Add(folder);
+                added++;
             }
         }
         internal Projection(Snapshot data,IList<PlanStep> steps)

@@ -37,7 +37,13 @@ namespace DirectoryAtlas
         internal List<PlanStep> Steps;
         internal Projection Simulation;
         internal PlanReceipt Receipt;
-        readonly List<Tuple<List<Entry>,List<PlanStep>>> history=new List<Tuple<List<Entry>,List<PlanStep>>>();
+        sealed class HistoryItem
+        {
+            internal List<Entry> Items, Selected;
+            internal List<PlanStep> Steps;
+            internal string Before, After, Target;
+        }
+        readonly List<HistoryItem> history=new List<HistoryItem>(),future=new List<HistoryItem>();
         internal readonly PlanChart Before=new PlanChart("整理前"),After=new PlanChart("预演后");
         readonly ListBox list=new ListBox();
         readonly TextBox dest=new TextBox();
@@ -47,7 +53,7 @@ namespace DirectoryAtlas
         readonly TextBlock status=Theme.Text("",12.5,Theme.Muted);
         readonly TextBlock empty=Theme.Text("单击左图加入项目\n或从主窗口按 Ctrl+J 标记",13,Theme.Muted);
         readonly TextBlock selected=Theme.Text("",12,Theme.Muted);
-        Button mapMode,ringMode,undo,go,close,check,stop,move,remove,reset,recycle,auto,assistant,all,save;
+        Button mapMode,ringMode,undo,redo,go,close,check,stop,move,remove,reset,recycle,auto,assistant,all,save;
         Grid canvas,header,body;
         string beforePath,afterPath;
         bool ring,rendering;
@@ -86,7 +92,7 @@ namespace DirectoryAtlas
             After.EnterFolder=e=>{afterPath=e.Path;beforePath=OriginalPath(e.Path);RefreshCharts();};
             Before.Up=After.Up=Up;
             VirtualizingPanel.SetScrollUnit(list,ScrollUnit.Pixel);
-            list.SelectionChanged+=delegate{if(!rendering) SyncSelection();};
+            list.SelectionChanged+=delegate{if(!rendering) SyncSelection(true);};
             list.MouseDoubleClick+=delegate {
                 if (list.SelectedItem==null)return;
                 var item=((StudioRow)list.SelectedItem).Item;
@@ -197,17 +203,18 @@ namespace DirectoryAtlas
         }
         UIElement BuildFooter()
         {
-            var g=Theme.GridCols(-1,0,0,0,0,0);g.Margin=new Thickness(19,12,16,14);
+            var g=Theme.GridCols(-1,0,0,0,0,0,0);g.Margin=new Thickness(19,12,16,14);
             status.TextWrapping=TextWrapping.Wrap;status.MaxHeight=52;status.Margin=new Thickness(0,0,12,0);
             AutomationProperties.SetLiveSetting(status,AutomationLiveSetting.Polite);
             Theme.Put(g,status);
             undo=B("撤销",Undo,"\uE7A7");undo.ToolTip="撤销一次预演修改（Ctrl+Z）";
+            redo=B("重做",Redo,"\uE7A6");redo.ToolTip="重做刚撤销的预演（Ctrl+Y）";
             save=B("保存计划",Save,"\uE74E");save.ToolTip="保存待整理项目与预演步骤（Ctrl+S）";
             close=B("返回图谱",Close,null,false,true);close.ToolTip="保留这份预演并返回图谱";
             check=B("核对并执行",Execute,"\uE73E",true);check.ToolTip="先逐项预检，再单独确认。本机扫描才能执行。";
             ToolTipService.SetShowOnDisabled(check,true);
             stop=B("停止",delegate{if(working!=null)working.Cancel();});stop.Visibility=Visibility.Collapsed;
-            int col=1;foreach(var b in new[]{undo,save,close,check,stop}) {b.Margin=new Thickness(5,0,0,0);Theme.Put(g,b,col++);}
+            int col=1;foreach(var b in new[]{undo,redo,save,close,check,stop}) {b.Margin=new Thickness(5,0,0,0);Theme.Put(g,b,col++);}
             return g;
         }
     }
