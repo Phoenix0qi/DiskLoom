@@ -1,0 +1,275 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style TargetType="ToolTip"><Setter Property="Background" Value="{DynamicResource AtlasPanel}"/><Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/><Setter Property="BorderBrush" Value="{DynamicResource AtlasActiveLine}"/><Setter Property="FontFamily" Value="{StaticResource AtlasUiFont}"/><Setter Property="Padding" Value="9,5"/></Style>
+  <Style x:Key="Action" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Padding" Value="11,6"/>
+    <Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderBrush" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="Button">
+        <Grid>
+          <Border x:Name="box" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"/>
+          <Border x:Name="veil" CornerRadius="8" Background="Transparent" IsHitTestVisible="False"/>
+          <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" RecognizesAccessKey="True"/>
+          <Border x:Name="focus" BorderBrush="{DynamicResource AtlasFocus}" BorderThickness="2" CornerRadius="8" Visibility="Collapsed" IsHitTestVisible="False"/>
+          <Border x:Name="focusGap" BorderBrush="{DynamicResource AtlasCanvas}" BorderThickness="1" Margin="2" CornerRadius="6" Visibility="Collapsed" IsHitTestVisible="False"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="veil" Property="Background" Value="{DynamicResource AtlasButtonHover}"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="veil" Property="Background" Value="{DynamicResource AtlasButtonPress}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="Visibility" Value="Visible"/><Setter TargetName="focusGap" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".38"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="Cell" TargetType="Button" BasedOn="{StaticResource Action}">
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Grid ClipToBounds="True">
+        <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}"/>
+        <Border x:Name="veil" Background="{DynamicResource AtlasTileHover}" BorderBrush="{DynamicResource AtlasTileEdge}" BorderThickness="1.5" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Opacity="0" IsHitTestVisible="False"/>
+        <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+        <Border x:Name="focus" Margin="1" BorderBrush="{DynamicResource AtlasFocus}" BorderThickness="2" CornerRadius="{Binding Tag,RelativeSource={RelativeSource TemplatedParent}}" Visibility="Collapsed" IsHitTestVisible="False"/>
+        <Border x:Name="focusGap" Margin="3" BorderBrush="{DynamicResource AtlasPanel}" BorderThickness="1" CornerRadius="4" Visibility="Collapsed" IsHitTestVisible="False"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="veil" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+          <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="veil" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+        </Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".94"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="focus" Property="Visibility" Value="Visible"/><Setter TargetName="focusGap" Property="Visibility" Value="Visible"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="AtlasMenu" TargetType="ContextMenu">
+    <Setter Property="SnapsToDevicePixels" Value="True"/>
+    <Setter Property="HasDropShadow" Value="True"/>
+    <Setter Property="FontFamily" Value="{StaticResource AtlasUiFont}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+      <Border Background="{DynamicResource AtlasPanel}" BorderBrush="{DynamicResource AtlasLine}" BorderThickness="1" CornerRadius="8" Padding="4" Margin="2,2,10,10">
+        <Border.Effect><DropShadowEffect BlurRadius="14" ShadowDepth="3" Opacity="0.2" Color="#000000"/></Border.Effect>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="520"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle"/></ScrollViewer>
+      </Border>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="AtlasMenuItem" TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/>
+    <Setter Property="FontSize" Value="12.5"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+      <Border x:Name="bg" Background="Transparent" CornerRadius="5" Padding="8,6,14,6" MinWidth="200" MaxWidth="460">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+          <ContentPresenter x:Name="icon" ContentSource="Icon" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+          <TextBlock x:Name="check" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource AtlasAccent}" VerticalAlignment="Center" Visibility="Collapsed"/>
+          <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="False" VerticalAlignment="Center">
+            <ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style></ContentPresenter.Resources>
+          </ContentPresenter>
+          <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="18,0,0,0" Foreground="{DynamicResource AtlasDim}" FontSize="11.5" VerticalAlignment="Center"/>
+        </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasHover}"/></Trigger>
+        <Trigger Property="IsChecked" Value="True"><Setter TargetName="check" Property="Visibility" Value="Visible"/><Setter TargetName="icon" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="AtlasMenuSeparator" TargetType="Separator">
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Height="1" Margin="8,4" Background="{DynamicResource AtlasLine}"/></ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Caption" TargetType="Button">
+    <Setter Property="Width" Value="46"/><Setter Property="Height" Value="34"/>
+    <Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/>
+    <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="FontSize" Value="10"/>
+    <Setter Property="Focusable" Value="False"/><Setter Property="VerticalAlignment" Value="Top"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+      <Border x:Name="bg" Background="Transparent"><ContentPresenter x:Name="glyph" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasButtonHover}"/></Trigger>
+        <Trigger Property="IsPressed" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasButtonPress}"/></Trigger>
+        <MultiTrigger><MultiTrigger.Conditions><Condition Property="Tag" Value="close"/><Condition Property="IsMouseOver" Value="True"/></MultiTrigger.Conditions>
+          <Setter TargetName="bg" Property="Background" Value="#C42B1C"/><Setter Property="Foreground" Value="White"/></MultiTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="AtlasScrollBar" TargetType="ScrollBar">
+    <Setter Property="MinWidth" Value="0"/><Setter Property="MinHeight" Value="0"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+      <Grid Background="Transparent">
+        <Border x:Name="rail" Margin="1" CornerRadius="4" Background="{DynamicResource AtlasTrack}" Visibility="Hidden" IsHitTestVisible="False"/>
+        <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+          <Track.DecreaseRepeatButton><RepeatButton x:Name="before" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+          <Track.Thumb><Thumb x:Name="grip" Padding="8,1,2,1" MinHeight="30" Focusable="False">
+            <Thumb.Template><ControlTemplate TargetType="Thumb"><Grid Background="Transparent"><Border x:Name="ink" Background="{DynamicResource AtlasScroll}" CornerRadius="3" Margin="{TemplateBinding Padding}"/></Grid></ControlTemplate></Thumb.Template>
+          </Thumb></Track.Thumb>
+          <Track.IncreaseRepeatButton><RepeatButton x:Name="after" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+        </Track>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="Orientation" Value="Horizontal">
+          <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+          <Setter TargetName="before" Property="Command" Value="ScrollBar.PageLeftCommand"/><Setter TargetName="after" Property="Command" Value="ScrollBar.PageRightCommand"/>
+          <Setter TargetName="grip" Property="MinHeight" Value="0"/><Setter TargetName="grip" Property="MinWidth" Value="30"/>
+          <Setter TargetName="grip" Property="Padding" Value="1,8,1,2"/>
+        </Trigger>
+        <Trigger Property="Tag" Value="Full"><Setter TargetName="rail" Property="Visibility" Value="Visible"/></Trigger>
+        <MultiTrigger><MultiTrigger.Conditions><Condition Property="Orientation" Value="Vertical"/><Condition Property="Tag" Value="Full"/></MultiTrigger.Conditions><Setter TargetName="grip" Property="Padding" Value="2,1,2,1"/></MultiTrigger>
+        <MultiTrigger><MultiTrigger.Conditions><Condition Property="Orientation" Value="Horizontal"/><Condition Property="Tag" Value="Full"/></MultiTrigger.Conditions><Setter TargetName="grip" Property="Padding" Value="1,2,1,2"/></MultiTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="LoadingProgress" TargetType="ProgressBar">
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ProgressBar">
+      <Grid ClipToBounds="True"><Border x:Name="PART_Track" CornerRadius="2" Background="{TemplateBinding Background}"/>
+        <Border x:Name="pulse" Width="38" CornerRadius="2" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}">
+          <Border.RenderTransform><TranslateTransform X="-38"/></Border.RenderTransform>
+        </Border>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsVisible" Value="True"/><Condition Property="IsIndeterminate" Value="True"/></MultiTrigger.Conditions>
+          <MultiTrigger.EnterActions><BeginStoryboard Name="running"><Storyboard RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="pulse" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" From="-38" To="140" Duration="0:0:1.3"/>
+          </Storyboard></BeginStoryboard></MultiTrigger.EnterActions>
+          <MultiTrigger.ExitActions><RemoveStoryboard BeginStoryboardName="running"/></MultiTrigger.ExitActions>
+        </MultiTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <ControlTemplate x:Key="RowFraction" TargetType="ProgressBar">
+    <Grid x:Name="PART_Track" ClipToBounds="True">
+      <Border Background="{DynamicResource AtlasTrack}" CornerRadius="3"/>
+      <Border x:Name="PART_Indicator" HorizontalAlignment="Left" MinWidth="3" CornerRadius="3"
+              Background="{TemplateBinding Foreground}" BorderThickness="0"/>
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="Value" Value="0"><Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/></Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="ShareBar" TargetType="ProgressBar">
+    <Setter Property="Height" Value="6"/><Setter Property="Focusable" Value="False"/><Setter Property="IsHitTestVisible" Value="False"/>
+    <Setter Property="Maximum" Value="1"/><Setter Property="Value" Value="{Binding Fraction,Mode=OneWay}"/>
+    <Setter Property="Foreground" Value="{Binding Marker}"/><Setter Property="Template" Value="{StaticResource RowFraction}"/>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Share}" Value="—"><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
+      <DataTrigger Binding="{Binding Share}" Value=""><Setter Property="Visibility" Value="Hidden"/></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <ControlTemplate x:Key="VerticalEdge" TargetType="Control">
+    <Grid Background="Transparent"><Border x:Name="line" Background="{TemplateBinding BorderBrush}" HorizontalAlignment="Center" Width="1"/></Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="line" Property="Background" Value="{DynamicResource AtlasFocus}"/><Setter TargetName="line" Property="Width" Value="2"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="line" Property="Background" Value="{DynamicResource AtlasFocus}"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate>
+  <ControlTemplate x:Key="HorizontalEdge" TargetType="Control">
+    <Grid Background="Transparent"><Border x:Name="line" Background="{TemplateBinding BorderBrush}" VerticalAlignment="Center" Height="1"/></Grid>
+    <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="line" Property="Background" Value="{DynamicResource AtlasFocus}"/><Setter TargetName="line" Property="Height" Value="2"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="line" Property="Background" Value="{DynamicResource AtlasFocus}"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="BrowseHeader" TargetType="GridViewColumnHeader">
+    <Setter Property="Height" Value="31"/><Setter Property="Padding" Value="7,0,8,0"/><Setter Property="Background" Value="{DynamicResource AtlasCanvas}"/>
+    <Setter Property="Foreground" Value="{DynamicResource AtlasMuted}"/><Setter Property="FontWeight" Value="Medium"/><Setter Property="FontSize" Value="11.5"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="GridViewColumnHeader">
+      <Grid Background="{TemplateBinding Background}" ClipToBounds="True">
+        <Border x:Name="tone" Background="Transparent" BorderBrush="{DynamicResource AtlasLine}" BorderThickness="0,0,0,1"/>
+        <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+        <Thumb x:Name="AtlasColumnGrip" Width="8" HorizontalAlignment="Right" Cursor="SizeWE" Focusable="False" BorderBrush="{DynamicResource AtlasLine}" Template="{StaticResource VerticalEdge}"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tone" Property="Background" Value="{DynamicResource AtlasHover}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="tone" Property="BorderBrush" Value="{DynamicResource AtlasFocus}"/></Trigger>
+        <Trigger Property="Tag" Value="FixedRightEdge"><Setter TargetName="AtlasColumnGrip" Property="Visibility" Value="Collapsed"/></Trigger>
+        <Trigger Property="Role" Value="Padding"><Setter TargetName="AtlasColumnGrip" Property="Visibility" Value="Collapsed"/><Setter Property="Cursor" Value="Arrow"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="BrowseRow" TargetType="ListViewItem">
+    <Setter Property="Foreground" Value="{DynamicResource AtlasInk}"/><Setter Property="ToolTip" Value="{Binding Hint}"/>
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListViewItem">
+      <Grid>
+        <Border x:Name="bg" Background="Transparent" CornerRadius="8" BorderBrush="Transparent" BorderThickness="1"/>
+        <Border x:Name="selection" Background="{DynamicResource AtlasAccent}" CornerRadius="2" Width="4" Margin="0,7" HorizontalAlignment="Left" Visibility="Hidden" IsHitTestVisible="False"/>
+        <GridViewRowPresenter Columns="{Binding View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}" Content="{TemplateBinding Content}" VerticalAlignment="Center"/>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasHover}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasActive}"/><Setter TargetName="selection" Property="Visibility" Value="Visible"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AtlasFocus}"/></Trigger>
+        <DataTrigger Binding="{Binding Linked}" Value="True"><Setter TargetName="bg" Property="Background" Value="{DynamicResource AtlasActive}"/><Setter TargetName="bg" Property="BorderBrush" Value="{DynamicResource AtlasAccent}"/></DataTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="EntryIcon">
+    <Viewbox Width="16" Height="16"><Canvas Width="20" Height="20"><Path Data="{Binding Drawing}" Fill="Transparent" Stroke="{DynamicResource AtlasMuted}" StrokeThickness="1.5" StrokeLineJoin="Round"/></Canvas></Viewbox>
+  </DataTemplate>
+  <DataTemplate x:Key="SideName">
+    <Grid Margin="2,0,0,0" MinHeight="38">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding IndentWeight}" MaxWidth="{Binding IndentLimit}"/><ColumnDefinition Width="17"/><ColumnDefinition Width="19"/><ColumnDefinition Width="10*"/></Grid.ColumnDefinitions>
+      <Button Grid.Column="1" Style="{StaticResource Action}" Tag="toggle" Content="{Binding Chevron}" FontFamily="Segoe MDL2 Assets" FontSize="9" Foreground="{DynamicResource AtlasDim}" Padding="0" Height="23" Visibility="{Binding ToggleVisibility}" Focusable="False" AutomationProperties.Name="展开或收起"/>
+      <ContentPresenter Grid.Column="2" Content="{Binding}" ContentTemplate="{StaticResource EntryIcon}" VerticalAlignment="Center"/>
+      <TextBlock Grid.Column="3" Margin="6,4,1,4" VerticalAlignment="Center" Text="{Binding Label}" FontSize="13" TextTrimming="CharacterEllipsis" />
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="FileName">
+    <Grid MinHeight="40"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Width="22" Height="22" CornerRadius="5" Background="{Binding Marker}" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0.9">
+        <Viewbox Width="13" Height="13"><Canvas Width="20" Height="20"><Path Data="{Binding Drawing}" Fill="Transparent" Stroke="{Binding Ink}" StrokeThickness="1.7" StrokeLineJoin="Round"/></Canvas></Viewbox>
+      </Border>
+      <StackPanel Grid.Column="1" Margin="4,4,3,4" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource AtlasDim}" TextTrimming="CharacterEllipsis" Visibility="{Binding SubtitleVisibility}"/>
+      </StackPanel>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="KindCell"><TextBlock Text="{Binding Kind}" TextTrimming="CharacterEllipsis" Margin="2,4" VerticalAlignment="Center" Foreground="{DynamicResource AtlasMuted}" FontSize="11.5"/></DataTemplate>
+  <DataTemplate x:Key="NavigationUsageHeader"><TextBlock Text="{Binding}" TextWrapping="Wrap" TextAlignment="Right"/></DataTemplate>
+  <DataTemplate x:Key="NavigationUsageCell">
+    <StackPanel Margin="3,3,6,3" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Size}" TextAlignment="Right" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource AtlasNumberFont}" Typography.NumeralAlignment="Tabular" FontSize="12"/>
+      <Grid Margin="0,1,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ProgressBar Style="{StaticResource ShareBar}" Margin="1,0,5,0" MaxWidth="56"/>
+        <TextBlock Grid.Column="1" Text="{Binding Share}" Foreground="{DynamicResource AtlasMuted}" FontFamily="{StaticResource AtlasNumberFont}" FontSize="11"/>
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="SizeCell"><TextBlock Text="{Binding Size}" TextAlignment="Right" TextTrimming="CharacterEllipsis" Margin="2,4" VerticalAlignment="Center" FontFamily="{StaticResource AtlasNumberFont}" Typography.NumeralAlignment="Tabular" FontSize="12.5" FontWeight="Medium"/></DataTemplate>
+  <DataTemplate x:Key="ShareCell">
+    <StackPanel Margin="2,4,6,4" VerticalAlignment="Center">
+      <TextBlock Text="{Binding Share}" TextAlignment="Right" TextTrimming="CharacterEllipsis" FontFamily="{StaticResource AtlasNumberFont}" Foreground="{DynamicResource AtlasMuted}" FontSize="12"/>
+      <ProgressBar Style="{StaticResource ShareBar}" Margin="0,2,0,0"/>
+    </StackPanel>
+  </DataTemplate>
+  <Style x:Key="PlanRowStyle" TargetType="ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+    <Setter Property="ToolTip" Value="{Binding Hint}"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+      <Border x:Name="surface" Background="Transparent" CornerRadius="9" BorderThickness="1" BorderBrush="Transparent" Padding="9,8" Margin="0,1">
+        <ContentPresenter HorizontalAlignment="Stretch"/>
+      </Border>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="{DynamicResource AtlasHover}"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter TargetName="surface" Property="Background" Value="{DynamicResource AtlasActive}"/><Setter TargetName="surface" Property="BorderBrush" Value="{DynamicResource AtlasActiveLine}"/></Trigger>
+        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="surface" Property="BorderBrush" Value="{DynamicResource AtlasFocus}"/></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <DataTemplate x:Key="PlanRowTemplate">
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <Border Width="9" Height="9" CornerRadius="3" Background="{Binding Tint}" VerticalAlignment="Top" Margin="0,5,6,0"/>
+      <StackPanel Grid.Column="1">
+        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AtlasInk}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Path}" FontSize="11.5" Margin="0,2,0,0" Foreground="{DynamicResource AtlasMuted}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Text="{Binding Action}" FontSize="12" Margin="0,3,0,0" Foreground="{Binding Ink}" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+      <TextBlock Grid.Column="2" Margin="5,1,0,0" Text="{Binding Size}" FontFamily="{StaticResource AtlasNumberFont}" FontSize="11.5" Foreground="{DynamicResource AtlasMuted}"/>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "工作室资料",
+  "capacityBytes": 17179869184,
+  "usedBytes": 10737418240,
+  "capturedAt": "2026-11-25T18:30:00+08:00",
+  "complete": false,
+  "entries": [
+    { "path": "/影像档案", "kind": "folder", "complete": true },
+    { "path": "/影像档案/访谈原片", "kind": "folder" },
+    { "path": "/影像档案/访谈原片/上午场.mov", "kind": "file", "bytes": 3221225472 },
+    { "path": "/影像档案/访谈原片/下午场.mov", "kind": "file", "bytes": 1610612736 },
+    { "path": "/影像档案/活动掠影.mp4", "kind": "file", "bytes": 536870912 },
+    { "path": "/音频工程", "kind": "folder", "bytes": 2147483648 },
+    { "path": "/音频工程/现场录音.wav", "kind": "file", "bytes": 1610612736 },
+    { "path": "/文献", "kind": "folder", "complete": true },
+    { "path": "/文献/扫描本.pdf", "kind": "file", "bytes": 1073741824 },
+    { "path": "/素材库", "kind": "folder", "complete": false },
+    { "path": "/素材库/音效包.zip", "kind": "file", "bytes": 536870912 },
+    { "path": "/素材库/待盘点", "kind": "folder", "complete": false },
+    { "path": "/旧盘归档", "kind": "folder", "complete": false },
+    { "path": "/旧盘归档/旧项目", "kind": "folder", "complete": false },
+    { "path": "/交接记录.txt", "kind": "file", "bytes": 4096 },
+    { "path": "/空文件.txt", "kind": "file", "bytes": 0 }
+  ]
+}
